@@ -455,7 +455,10 @@ git clone https://github.com/AllStreets/F1PixelCup.git
 cd F1PixelCup
 python3 tools/dev-server.py .      # http://localhost:8765, caching off
 npm test                           # Node 22, no dependencies to install
+npm run build                      # checks the tree is servable
 ```
+
+`npm test` runs every `tests/*.test.js` with Node's test runner and exits non-zero if any test fails. The site has no bundler, so `npm run build` (`tools/build.js`) is a check: it confirms every top-level script parses and every local script and stylesheet the pages reference exists, and exits non-zero if not. It needs nothing installed, so it works from a clean checkout.
 
 It has to be served over HTTP (the renderer is an ES module and loads models), so opening `play.html` from disk falls back to the 2D renderer. Any static server works.
 
