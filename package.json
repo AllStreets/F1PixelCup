@@ -3,7 +3,7 @@
   "private": true,
   "description": "F1 racing game in the browser. No build step; this file only runs the tests.",
   "scripts": {
-    "build": "node tools/build.js",
+    "check": "node tools/build.js",
     "test": "node --test \"tests/*.test.js\""
   }
 }
