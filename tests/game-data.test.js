@@ -118,6 +118,23 @@ test("the six calendar cups, then the two historic cups; the season races the 20
   assert.ok(!Data.CUP_DEFS.some((cup) => cup.id === Data.SEASON.id));
 });
 
+test("the README's totals: 32 circuits (24 calendar plus 8 historic) in 8 cups, each circuit in exactly one cup", () => {
+  assert.equal(Data.CIRCUITS.length, 32);
+  assert.equal(Data.CIRCUITS.filter((c) => !c.historic).length, 24);
+  assert.equal(Data.CIRCUITS.filter((c) => c.historic).length, 8);
+  assert.equal(Data.CUP_DEFS.length, 8);
+  const shapes = trackShapes();
+  Data.CIRCUITS.forEach((c) => {
+    assert.ok(shapes[c.id], `${c.id} missing from tracks-data.js`);
+    const cups = Data.CUP_DEFS.filter((cup) => cup.circuitIds.includes(c.id));
+    assert.equal(cups.length, 1, `${c.id} is in ${cups.length} cups: ${cups.map((cup) => cup.id).join(", ")}`);
+  });
+  Data.CUP_DEFS.forEach((cup) => {
+    assert.equal(new Set(cup.circuitIds).size, cup.circuitIds.length, `${cup.id} repeats a circuit`);
+    cup.circuitIds.forEach((id) => assert.ok(Data.CIRCUITS.some((c) => c.id === id), `${cup.id} names unknown circuit ${id}`));
+  });
+});
+
 test("the calendar cups: four races each, in calendar order", () => {
   const built = CALENDAR_CUPS.map(([id]) => Data.CUP_DEFS.find((cup) => cup.id === id));
   built.forEach((cup, i) => {
