@@ -97,5 +97,29 @@
     return 1 - strength * t;
   }
 
-  return { curvatureFromHeadings, yawAvailable, cornerSpeed, mustBrake, TOW, towShare, RUBBER_BAND, rubberBand };
+  // What one CPU car does about one other car near its path. `forward` and
+  // `side` are the other car's place in the follower's own frame (ahead, and
+  // to its left); `stricken` is whether the other is spinning or shaken off a
+  // wall; `solidSpins` is the race's "Spinning cars block the road" setting.
+  // A stricken car is seen from further away and given a wider berth, and the
+  // follower lifts and brakes behind it only if spinning cars are solid.
+  // Returns null if the other car is out of range, else { steer, throttleScale,
+  // brakeBoost } (throttleScale 1 and brakeBoost 0: no lift).
+  function avoidCar({ forward, side, stricken, solidSpins, speed, otherSpeed }) {
+    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+    const reach = stricken ? 200 : 90;
+    if (forward < -16 || forward > reach || Math.abs(side) > 42) return null;
+    const forwardWeight = 1 - clamp((forward + 16) / (reach + 16), 0, 1);
+    const sideWeight = 1 - clamp(Math.abs(side) / 42, 0, 1);
+    const pressure = forwardWeight * sideWeight * (stricken ? 2 : 1);
+    const steerAway = side >= 0 ? -1 : 1;
+    const out = { steer: steerAway * pressure * 0.88, throttleScale: 1, brakeBoost: 0 };
+    if (forward > 8 && forward < 44 && speed > (otherSpeed || 0) && (solidSpins || !stricken)) {
+      out.throttleScale = 0.86 - pressure * 0.10;
+      out.brakeBoost = pressure * 0.16;
+    }
+    return out;
+  }
+
+  return { curvatureFromHeadings, yawAvailable, cornerSpeed, mustBrake, TOW, towShare, RUBBER_BAND, rubberBand, avoidCar };
 }));

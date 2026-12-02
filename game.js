@@ -763,20 +763,15 @@ function applyTrafficAvoidance(racer, throttle, brake, steerInput, now) {
     // A car spinning or shaken off a wall is seen from further away and given
     // a wider berth: the field goes round it where it can (and, unless spinning
     // cars are solid, through it where it can't; handleRacerContacts).
-    const stricken = isRecovering(other, now);
-    const reach = stricken ? 200 : 90;
-    if (forward < -16 || forward > reach || Math.abs(side) > 42) return;
-
-    const forwardWeight = 1 - clamp((forward + 16) / (reach + 16), 0, 1);
-    const sideWeight = 1 - clamp(Math.abs(side) / 42, 0, 1);
-    const pressure = forwardWeight * sideWeight * (stricken ? 2 : 1);
-    const steerAway = side >= 0 ? -1 : 1;
-    steerAdjust += steerAway * pressure * 0.88;
     // (It doesn't lift behind a stricken car it can drive through.)
-    if (forward > 8 && forward < 44 && racer.speed > (other.speed || 0) && (state.raceSolidSpins || !stricken)) {
-      throttleScale = Math.min(throttleScale, 0.86 - pressure * 0.10);
-      brakeBoost = Math.max(brakeBoost, pressure * 0.16);
-    }
+    const r = Racecraft.avoidCar({
+      forward, side, stricken: isRecovering(other, now), solidSpins: state.raceSolidSpins,
+      speed: racer.speed, otherSpeed: other.speed,
+    });
+    if (!r) return;
+    steerAdjust += r.steer;
+    throttleScale = Math.min(throttleScale, r.throttleScale);
+    brakeBoost = Math.max(brakeBoost, r.brakeBoost);
   });
 
   return {
