@@ -91,6 +91,24 @@ test("the README's counts are the data's", () => {
   assert.equal((readme.match(/^\| .* km \| \d+% \|/gm) || []).length, CIRCUITS.length);
 });
 
+test("the README's Node test count is the runner's", { skip: process.env.README_COUNT_CHILD ? "counting run" : false }, () => {
+  // Run the whole suite as npm test does (this file included, its own run
+  // short-circuited by the env flag) and read the runner's own total.
+  const { spawnSync } = require("node:child_process");
+  // NODE_TEST_CONTEXT would make the child a worker of this run, with no total.
+  const env = { ...process.env, README_COUNT_CHILD: "1" };
+  delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, ["--test", "--test-reporter=tap", "tests/*.test.js"], {
+    cwd: root, encoding: "utf8", maxBuffer: 1 << 28, env,
+  });
+  const line = (r.stdout || "").split("\n").find((l) => l.startsWith("# tests "));
+  assert.ok(line, "the runner printed a total");
+  const total = Number(line.split(" ")[2]);
+  const badge = readme.match(/badge\/tests-(\d+)_Node_/);
+  assert.ok(badge, "the tests badge");
+  assert.equal(Number(badge[1]), total, `README says ${badge[1]} Node tests, the runner counts ${total}`);
+});
+
 test("players are P1 and P2", () => {
   assert.doesNotMatch(readme, /\b[12]P\b/);
 });
