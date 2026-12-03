@@ -15,7 +15,7 @@
 <br/>
 <img alt="stack" src="https://img.shields.io/badge/stack-three.js_r186_%C2%B7_Blender_%C2%B7_WebAudio-6b7382?style=flat-square&labelColor=0b0d14"/>
 <img alt="build" src="https://img.shields.io/badge/build_step-none-6b7382?style=flat-square&labelColor=0b0d14"/>
-<img alt="tests" src="https://img.shields.io/badge/tests-575_Node_%C2%B7_30_browser_checks-6b7382?style=flat-square&labelColor=0b0d14"/>
+<img alt="tests" src="https://img.shields.io/badge/tests-566_Node_%C2%B7_30_browser_checks-6b7382?style=flat-square&labelColor=0b0d14"/>
 <img alt="data" src="https://img.shields.io/badge/data-OpenStreetMap_%C2%B7_F1DB_%C2%B7_NASA-6b7382?style=flat-square&labelColor=0b0d14"/>
 
 </div>
@@ -443,7 +443,7 @@ tools/checks/      the browser checks          tests/      the Node tests
 - **Sound from nothing.** Every sound is synthesised live with WebAudio, the anthems included: `tools/anthems/` reads each melody from a public-domain score or MIDI file into notes (`anthem-data.js`), and the game's own brass band plays them.
 - **Shaders compile behind the loading panel.** `Render3D.prepare()` builds each circuit, compiles every shader and uploads every texture before the countdown, so the first frame never stalls. Only the raced venue's models are loaded.
 - **High by default, with dynamic resolution.** Graphics run on three tiers (High, Medium, Low; High unless you choose otherwise, or Auto to let the game pick). The 3D picture's pixel ratio is capped per tier (2 on High, 1.5 on Medium, 1 on Low) and steps down an eighth at a time when frames miss 60 a second, to a floor of 1.25, 1 or 0.75, then back up when there is room; Auto drops a tier only once that has run out. The HUD always draws at the screen's own resolution.
-- **Checked twice.** `npm test` runs 575 Node tests (scoring, odds, weather, grids, the season, replays, the ceremony's timeline, anthems, suits, faces, the circuits' data, this README...). Then 30 browser checks in `tools/checks/` drive the real game in Playwright at real window sizes: every power-up, the balance, the season's save and resume, the podium, the replays, the sound, split screen, frame times, nothing over the track on every circuit, the view filling any window with no black bars. `tools/checks/run-all.js` lists them; its header shows how to run them against the dev server.
+- **Checked twice.** `npm test` runs 566 Node tests (scoring, odds, weather, grids, the season, replays, the ceremony's timeline, anthems, suits, faces, the circuits' data, this README...). Then 30 browser checks in `tools/checks/` drive the real game in Playwright at real window sizes: every power-up, the balance, the season's save and resume, the podium, the replays, the sound, split screen, frame times, nothing over the track on every circuit, the view filling any window with no black bars. `tools/checks/run-all.js` lists them; its header shows how to run them against the dev server.
 
 > [!NOTE]
 > **Measured, not guessed.** On the development machine (a 120 Hz Retina screen, a 3456x2234 drawing buffer) a race frame at Monaco on High costs 8 to 10 ms of GPU at a pixel ratio of 2, 7.9 ms at 1.5 and 4.8 ms at 1. Each car casts its shadow from one mesh, which took Monaco's shadow map from about 440 draws a frame to under 100 (`docs/design/specs/2026-10-05-performance-headroom-design.md`).
