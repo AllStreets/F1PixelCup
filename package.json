@@ -4,6 +4,6 @@
   "description": "F1 racing game in the browser. No build step; this file only runs the tests.",
   "scripts": {
     "check": "node tools/build.js",
-    "test": "node -e \"const r=require('child_process').spawnSync(process.execPath,['--test','--test-reporter=tap','tests/*.test.js'],{encoding:'utf8',maxBuffer:1<<28});const o=r.stdout||'';const n=k=>{const l=o.split('\\n').find(x=>x.startsWith('# '+k+' '));return l?l.split(' ')[2]:'?'};if(r.status!==0)console.log(o+(r.stderr||''));console.log('npm test: '+n('tests')+' tests, '+n('pass')+' pass, '+n('fail')+' fail, '+n('skipped')+' skipped');process.exit(r.status===null?1:r.status)\""
+    "test": "node --test \"tests/*.test.js\""
   }
 }
