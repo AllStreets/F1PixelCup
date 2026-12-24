@@ -704,6 +704,12 @@
     return shots[lo];
   }
 
+  // ---- The replay bar's choices ----
+  // The playback speeds, and the cameras (id and button label), in the bar's order.
+  const SPEEDS = Object.freeze([0.25, 0.5, 1, 2, 4]);
+  const CAMERAS = Object.freeze([["director", "Director"], ["trackside", "Trackside"], ["onboard", "Onboard"], ["helicopter", "Helicopter"]]
+    .map(([id, label]) => Object.freeze({ id, label })));
+
   // ---- The viewer's choices ----
   // camera: "director" or a camera; focusId: the car the viewer chose (null:
   // none yet, the director picks). Only the director picks cars, and only
@@ -743,5 +749,6 @@
   return {
     SAMPLE_EVERY, CHUNK, JUMP, OBJECT_TYPES, FLAGS, KEYS, BITS, TV_CAM, DIRECTOR,
     COVER_BIN, createRecording, quantizeSample, placeTvCameras, tvCameraFor, assignTvCoverage, assignTvCoverageLanes, tvCameraAt, zoomFov, directorShots, shotAt, neighbour, viewChoice, chooseCamera, chooseCar, viewShot, eventsBetween,
+    SPEEDS, CAMERAS,
   };
 }));

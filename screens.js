@@ -113,11 +113,11 @@
         <div class="bc-controls" role="toolbar" aria-label="Replay controls">
           <button id="bc-play" class="bc-btn bc-play" data-replay="play" type="button" aria-label="Pause"></button>
           <div class="bc-group" role="group" aria-label="Speed">
-            ${[0.25, 0.5, 1, 2, 4].map((v) => `<button class="bc-btn" data-replay="speed" data-value="${v}" type="button" aria-pressed="false">${v}x</button>`).join("")}
+            ${Replay.SPEEDS.map((v) => `<button class="bc-btn" data-replay="speed" data-value="${v}" type="button" aria-pressed="false">${v}x</button>`).join("")}
           </div>
           <label class="bc-seek"><span class="visually-hidden">Seek</span><input id="bc-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek"><span id="bc-time" class="bc-time"></span></label>
           <div class="bc-group" role="group" aria-label="Camera">
-            ${[["director", "Director"], ["trackside", "Trackside"], ["onboard", "Onboard"], ["helicopter", "Helicopter"]].map(([id, label]) => `<button class="bc-btn" data-replay="camera" data-value="${id}" type="button" aria-pressed="false">${label}</button>`).join("")}
+            ${Replay.CAMERAS.map(({ id, label }) => `<button class="bc-btn" data-replay="camera" data-value="${id}" type="button" aria-pressed="false">${label}</button>`).join("")}
           </div>
           <div class="bc-group bc-focus" role="group" aria-label="Car">
             <button class="bc-btn" data-replay="prev" type="button" aria-label="Previous car">‹</button>

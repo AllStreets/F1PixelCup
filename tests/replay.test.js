@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const Replay = require("../replay.js");
 
 const STEP_MS = 1000 / 60;
@@ -683,4 +685,28 @@ test("contacts between cars are kept (once per knock) and heard; so is the playe
   assert.deepEqual(at(14, 16), ["contact", "contact"]);
   rec.chequerAt = t0 + 50 * ms;
   assert.deepEqual(at(49, 50), ["finish"]);
+});
+
+// ---- The replay bar's speeds and cameras ----
+
+test("the replay has five speeds and four cameras", () => {
+  assert.deepEqual(Replay.SPEEDS, [0.25, 0.5, 1, 2, 4]);
+  assert.deepEqual(Replay.CAMERAS, [
+    { id: "director", label: "Director" },
+    { id: "trackside", label: "Trackside" },
+    { id: "onboard", label: "Onboard" },
+    { id: "helicopter", label: "Helicopter" },
+  ]);
+});
+
+// game.js keeps its own lists (what a button, or a key, may select).
+test("game.js selects from the same speeds and cameras as the bar offers", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8");
+  const list = (name) => {
+    const found = source.match(new RegExp(`^const ${name} = (\\[.*\\]);$`, "m"));
+    assert.ok(found, `${name} not found in game.js`);
+    return JSON.parse(found[1]);
+  };
+  assert.deepEqual(list("REPLAY_SPEEDS"), [...Replay.SPEEDS]);
+  assert.deepEqual(list("REPLAY_CAMERAS"), Replay.CAMERAS.map((c) => c.id));
 });
