@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 
 const root = path.join(__dirname, "..");
 const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
@@ -68,8 +69,8 @@ test("the README's counts are the data's", () => {
   const { CIRCUITS, DRIVERS, TEAMS, CUP_DEFS, POWER_UPS } = require("../game-data.js");
   const checks = fs.readFileSync(path.join(root, "tools", "checks", "run-all.js"), "utf8").match(/globalThis\.CHECKS \|\| "([^"]+)"/)[1].split(",");
   assert.ok(readme.includes(`${checks.length} browser checks`), `run-all.js lists ${checks.length} checks`);
-  // The badge and the text give the same counts (the Node count itself is
-  // the run's: a test cannot count the run it is part of).
+  // The badge and the text give the same counts (the test below holds the
+  // Node count to a run of the suite).
   const badge = readme.match(/badge\/tests-(\d+)_Node_%C2%B7_(\d+)_browser_checks-/);
   assert.ok(badge, "the tests badge");
   assert.equal(Number(badge[2]), checks.length);
@@ -89,6 +90,25 @@ test("the README's counts are the data's", () => {
     assert.ok(line, `${c.id}: a row naming ${c.short} with ${row}`);
   });
   assert.equal((readme.match(/^\| .* km \| \d+% \|/gm) || []).length, CIRCUITS.length);
+});
+
+// A test cannot read the total of the run it is part of, so this one runs the
+// suite again in a child process. In the child it is skipped (so it does not
+// recurse), and a skipped test is still counted in the total.
+const counting = "README_TEST_COUNT";
+
+test("the README's Node test count is what the suite runs", { skip: Boolean(process.env[counting]) }, () => {
+  const files = fs.readdirSync(__dirname).filter((f) => f.endsWith(".test.js")).map((f) => path.join(__dirname, f));
+  const env = { ...process.env, [counting]: "1" };
+  // Set by the outer runner: left in place, the child would report to it
+  // instead of printing its own totals.
+  delete env.NODE_TEST_CONTEXT;
+  const run = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...files], { cwd: root, env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const total = (run.stdout || "").match(/^# tests (\d+)$/m);
+  assert.ok(total, `the child run printed no total: ${run.error || run.stderr}`);
+  const stated = readme.match(/runs (\d+) Node tests/);
+  assert.ok(stated, "the text gives a Node test count");
+  assert.equal(Number(stated[1]), Number(total[1]), `README.md says ${stated[1]} Node tests, the suite runs ${total[1]}: update the text and the badge`);
 });
 
 test("players are P1 and P2", () => {
